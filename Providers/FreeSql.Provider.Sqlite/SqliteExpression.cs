@@ -369,12 +369,12 @@ namespace FreeSql.Sqlite
                 case "Floor":
                     {
                         var funExp = getExp(exp.Arguments[0]);
-                        return $"cast({funExp} as int) - ({funExp} < cast({funExp} as int))";
+                        return $"(cast({funExp} as int) - ({funExp} < cast({funExp} as int)))";
                     };
                 case "Ceiling":
                     {
                         var funExp = getExp(exp.Arguments[0]);
-                        return $"cast ({funExp} as int ) + ({funExp} > cast ({funExp} as int ))";
+                        return $"(cast ({funExp} as int ) + ({funExp} > cast ({funExp} as int )))";
                     };
 #else
                 case "Floor": return $"floor({getExp(exp.Arguments[0])})";

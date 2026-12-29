@@ -87,6 +87,16 @@ namespace FreeSql.Tests.SqliteExpression
             data.Add(select.Where(a => Math.Log(a.Clicks + 0.5) == a.Clicks + 1).ToList());
         }
         [Fact]
+        public void FloorCeilingInExpression()
+        {
+            var id = (int)g.sqlite.Insert(new Topic { Clicks = -3, CreateTime = DateTime.Now }).ExecuteIdentity();
+            var query = select.Where(a => a.Id == id);
+            Assert.Equal(-6, query.First(a => Math.Floor(a.Clicks + 0.75) * 2));
+            Assert.Equal(13, query.First(a => 10 - Math.Floor(a.Clicks + 0.75)));
+            Assert.Equal(-4, query.First(a => Math.Ceiling(a.Clicks + 0.75) * 2));
+            Assert.Equal(12, query.First(a => 10 - Math.Ceiling(a.Clicks + 0.75)));
+        }
+        [Fact]
         public void LogValue()
         {
             var id = (int)g.sqlite.Insert(new Topic { Clicks = 8, CreateTime = DateTime.Now }).ExecuteIdentity();
