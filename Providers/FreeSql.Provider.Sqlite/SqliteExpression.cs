@@ -307,12 +307,12 @@ namespace FreeSql.Sqlite
                         return $"substr({left}, {substrArgs1}, {getExp(exp.Arguments[1])})";
                     case "IndexOf":
                         var indexOfFindStr = getExp(exp.Arguments[0]);
-                        //if (exp.Arguments.Count > 1 && exp.Arguments[1].Type.FullName == "System.Int32") {
-                        //  var locateArgs1 = getExp(exp.Arguments[1]);
-                        //  if (long.TryParse(locateArgs1, out var testtrylng2)) locateArgs1 = (testtrylng2 + 1).ToString();
-                        //  else locateArgs1 += "+1";
-                        //  return $"(instr({left}, {indexOfFindStr}, {locateArgs1})-1)";
-                        //}
+                        if (exp.Arguments.Count > 1 && exp.Arguments[1].Type == typeof(int))
+                        {
+                            var indexOfStart = getExp(exp.Arguments[1]);
+                            var indexOfInstr = $"instr(substr({left}, ({indexOfStart})+1), {indexOfFindStr})";
+                            return $"(case when {indexOfInstr} = 0 then -1 else {indexOfInstr}+({indexOfStart})-1 end)";
+                        }
                         return $"(instr({left}, {indexOfFindStr})-1)";
                     case "PadLeft":
                         if (exp.Arguments.Count == 1) return $"padl({left}, {getExp(exp.Arguments[0])})";

@@ -464,6 +464,18 @@ WHERE (a.""Id"" = {item.Id})", sql);
             //WHERE (char_length(concat(a.`Title`, 'aaa')) = char_length(a__Type.`Name`))
         }
         [Fact]
+        public void IndexOfStartIndex()
+        {
+            var id = (int)g.sqlite.Insert(new Topic { Title = "aXbXc", Clicks = 2, CreateTime = DateTime.Now }).ExecuteIdentity();
+            var query = g.sqlite.Select<Topic>().Where(a => a.Id == id);
+            Assert.Equal(1, query.First(a => a.Title.IndexOf("X")));
+            Assert.Equal(1, query.First(a => a.Title.IndexOf("X", 1)));
+            Assert.Equal(3, query.First(a => a.Title.IndexOf("X", 2)));
+            Assert.Equal(3, query.First(a => a.Title.IndexOf("X", a.Clicks)));
+            Assert.Equal(-1, query.First(a => a.Title.IndexOf("X", 4)));
+            Assert.Equal(-1, query.First(a => a.Title.IndexOf("a", 1)));
+        }
+        [Fact]
         public void IndexOf()
         {
             var data = new List<object>();
